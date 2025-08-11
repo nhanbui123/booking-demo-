@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Đặt Lịch Hoàn Chỉnh</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <h1>Đăng ký dịch vụ</h1>
+        
+        <div class="main-layout">
+
+            <!-- CỘT BÊN TRÁI -->
+            <div class="main-content">
+                
+                <div class="form-section">
+                    <h2>1) Thông tin của bạn</h2>
+                    <div class="form-grid">
+                        <input type="text" id="name" placeholder="Họ tên*" required>
+                        <input type="tel" id="phone" placeholder="Số điện thoại*" required>
+                        <input type="email" id="email" placeholder="Email*" required>
+                        <select id="location">
+                            <option value="hcm">HCM</option>
+                            <option value="hn">Hà Nội</option>
+                            <option value="dn">Đà Nẵng</option>
+                        </select>
+                    </div>
+                    <textarea id="notes" placeholder="Tình trạng da, mục tiêu, ghi chú thêm..."></textarea>
+                </div>
+
+                <div class="form-section">
+                    <h2>2) Chọn dịch vụ & bác sĩ</h2>
+                     <div class="filter-group">
+                        <label for="service-select">Chọn dịch vụ quan tâm</label>
+                        <select id="service-select">
+                            <option value="">-- Vui lòng chọn dịch vụ --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section hidden" id="time-slot-section">
+                    <h2>3) Chọn khung giờ</h2>
+                    <div class="time-grid" id="time-grid">
+                        <!-- Khung giờ sẽ được hiển thị ở đây -->
+                    </div>
+                </div>
+
+                <button id="confirm-booking-btn">Xác nhận đặt lịch</button>
+
+            </div>
+
+            <!-- CỘT BÊN PHẢI (SIDEBAR) -->
+            <div class="sidebar-content">
+                <div class="filter-box">
+                    <h2>Bộ lọc bác sĩ</h2>
+                     <div class="filter-group">
+                        <label for="doctor-select">Tìm theo tên bác sĩ</label>
+                        <select id="doctor-select">
+                            <option value="">-- Tất cả bác sĩ --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="results-section">
+                    <div id="doctor-list">
+                        <!-- Danh sách bác sĩ sẽ được hiển thị ở đây -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
