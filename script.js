@@ -36,6 +36,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     ];
 
+    // Lấy danh sách tất cả dịch vụ duy nhất để khởi tạo
+    const allServices = [...new Set(doctors.flatMap(d => d.services))].sort();
+
     // --- LẤY CÁC ELEMENT TỪ HTML ---
     const serviceSelect = document.getElementById('service-select');
     const doctorSelect = document.getElementById('doctor-select');
@@ -51,13 +54,20 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- CÁC HÀM KHỞI TẠO VÀ HIỂN THỊ ---
 
     function populateDropdown(selectElement, items, options = {}) {
+        const currentValue = selectElement.value; // Lưu lại giá trị đang chọn
         selectElement.innerHTML = `<option value="">${options.placeholder}</option>`;
         items.forEach(item => {
             const option = document.createElement('option');
-            option.value = options.valueKey ? item[options.valueKey] : item;
-            option.textContent = options.textKey ? item[options.textKey] : item;
+            const value = options.valueKey ? item[options.valueKey] : item;
+            const text = options.textKey ? item[options.textKey] : item;
+            option.value = value;
+            option.textContent = text;
             selectElement.appendChild(option);
         });
+        // Khôi phục giá trị nếu còn tồn tại trong danh sách mới
+        if (items.map(i => options.valueKey ? i[options.valueKey] : i).includes(currentValue)) {
+            selectElement.value = currentValue;
+        }
     }
 
     function displayDoctors(doctorData) {
@@ -95,8 +105,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function displayTimeSlots(doctor) {
         timeGrid.innerHTML = '';
-        if (!doctor || !doctor.availableTimes) return;
-
+        if (!doctor || !doctor.availableTimes) {
+            timeSlotSection.classList.add('hidden');
+            return;
+        }
         doctor.availableTimes.forEach(time => {
             const button = document.createElement('button');
             button.className = 'time-slot-btn';
@@ -113,23 +125,15 @@ document.addEventListener('DOMContentLoaded', () => {
     function handleDoctorSelection(doctorId) {
         selectedDoctorId = doctorId;
         selectedTime = null; // Reset giờ đã chọn khi chọn bác sĩ mới
-
-        // Tìm thông tin bác sĩ
         const selectedDoctor = doctors.find(d => d.id === doctorId);
-
-        // Highlight card đã chọn
         document.querySelectorAll('.doctor-card').forEach(c => c.classList.remove('selected'));
         document.querySelector(`.doctor-card[data-doctor-id='${doctorId}']`)?.classList.add('selected');
-
-        // Hiển thị khung giờ
         displayTimeSlots(selectedDoctor);
     }
 
     function handleTimeSelection(time, button) {
         selectedTime = time;
-        // Bỏ chọn tất cả các nút khác
         document.querySelectorAll('.time-slot-btn').forEach(btn => btn.classList.remove('selected'));
-        // Chọn nút hiện tại
         button.classList.add('selected');
     }
 
@@ -149,7 +153,6 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // --- HÀM XÁC NHẬN CUỐI CÙNG ---
     confirmBtn.addEventListener('click', () => {
-        // Thu thập thông tin người dùng
         const bookingData = {
             name: document.getElementById('name').value,
             phone: document.getElementById('phone').value,
@@ -161,52 +164,48 @@ document.addEventListener('DOMContentLoaded', () => {
             time: selectedTime
         };
 
-        // --- Kiểm tra (Validation) ---
         if (!bookingData.name || !bookingData.phone || !bookingData.email) {
-            alert('Vui lòng điền đầy đủ Họ tên, Số điện thoại và Email.');
-            return;
+            alert('Vui lòng điền đầy đủ Họ tên, Số điện thoại và Email.'); return;
         }
         if (!bookingData.service) {
-            alert('Vui lòng chọn một dịch vụ.');
-            return;
+            alert('Vui lòng chọn một dịch vụ.'); return;
         }
         if (!bookingData.doctor) {
-            alert('Vui lòng chọn một bác sĩ và khung giờ.');
-            return;
+            alert('Vui lòng chọn một bác sĩ và khung giờ.'); return;
         }
         if (!bookingData.time) {
-            alert('Vui lòng chọn một khung giờ.');
-            return;
+            alert('Vui lòng chọn một khung giờ.'); return;
         }
 
-        // --- Xử lý thành công ---
-        const confirmationMessage = `
-            ĐẶT LỊCH THÀNH CÔNG!
-            -------------------------
-            Khách hàng: ${bookingData.name}
-            Điện thoại: ${bookingData.phone}
-            Email: ${bookingData.email}
-            Dịch vụ: ${bookingData.service}
-            Bác sĩ: ${bookingData.doctor.name}
-            Tại: ${bookingData.doctor.clinic}
-            Thời gian: ${bookingData.time}
-        `;
-        
+        const confirmationMessage = `ĐẶT LỊCH THÀNH CÔNG!\n-------------------------\nKhách hàng: ${bookingData.name}\nĐiện thoại: ${bookingData.phone}\nEmail: ${bookingData.email}\nDịch vụ: ${bookingData.service}\nBác sĩ: ${bookingData.doctor.name}\nTại: ${bookingData.doctor.clinic}\nThời gian: ${bookingData.time}`;
         alert(confirmationMessage);
         console.log("Dữ liệu đặt lịch:", bookingData);
-
-        // Optional: Reset form sau khi thành công
-        // location.reload(); 
     });
 
     // --- GẮN CÁC EVENT LISTENERS BAN ĐẦU ---
+
+    // Khi chọn DỊCH VỤ
     serviceSelect.addEventListener('change', () => {
         doctorSelect.value = ''; // Reset bộ lọc bác sĩ
         filterAndRender();
     });
 
+    // *** SỬA LỖI TẠI ĐÂY ***
+    // Khi chọn BÁC SĨ
     doctorSelect.addEventListener('change', () => {
-        serviceSelect.value = ''; // Reset bộ lọc dịch vụ
+        const selectedId = doctorSelect.value;
+        
+        if (selectedId) {
+            // Nếu có chọn bác sĩ, tìm dịch vụ của bác sĩ đó
+            const selectedDoctor = doctors.find(d => d.id == selectedId);
+            const doctorServices = selectedDoctor ? selectedDoctor.services : [];
+            populateDropdown(serviceSelect, doctorServices, { placeholder: '-- Chọn dịch vụ của BS --' });
+        } else {
+            // Nếu không chọn bác sĩ nào, hiển thị tất cả dịch vụ
+            populateDropdown(serviceSelect, allServices, { placeholder: '-- Chọn dịch vụ --' });
+        }
+        
+        // Sau khi cập nhật dropdown dịch vụ, lọc lại danh sách bác sĩ hiển thị
         filterAndRender();
     });
 
@@ -218,7 +217,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // --- KHỞI TẠO TRANG ---
-    const allServices = [...new Set(doctors.flatMap(d => d.services))].sort();
     populateDropdown(serviceSelect, allServices, { placeholder: '-- Chọn dịch vụ --' });
     populateDropdown(doctorSelect, doctors, { placeholder: '-- Tất cả bác sĩ --', valueKey: 'id', textKey: 'name' });
     displayDoctors(doctors);
